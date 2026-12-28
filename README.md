@@ -57,11 +57,20 @@ Webhook için şu olayları dinleyin:
 
 Ödeme sayfası kart, fatura, telefon ve teslimat bilgilerini Stripe üzerinde toplar. Başarılı dönüşte tarayıcıdaki sepet temizlenir ve oturum Stripe üzerinden doğrulanır.
 
-## GitHub Pages demo yayını
+## Fly.io yayını
 
-`main` dalına gönderilen değişiklikler `.github/workflows/pages.yml` ile statik bir artefakt oluşturur ve GitHub Pages’e yayınlar. Site, proje adresinin alt yolunda çalışacak şekilde göreli bağlantılar kullanır.
+`Dockerfile` ve `fly.toml`, Node.js sunucusunu Fly.io’da çalıştırmak için hazırdır. Yapılandırmadaki uygulama adı `novra-eticaret-vaynex31`, bölgesi `fra` ve sitesi `https://novra-eticaret-vaynex31.fly.dev` adresidir. Uygulama adları genel olarak benzersizdir; ad alınmışsa `fly.toml` içindeki `app` ve `PUBLIC_BASE_URL` değerlerini birlikte değiştirin.
 
-GitHub Pages `server.mjs` dosyasını ve `/api` uç noktalarını çalıştıramaz. Bu adreste katalog, arama ve sepet kullanılabilir; ödeme adımı gerçek ödeme oluşturmadan statik demo uyarısı gösterir. Gerçek Stripe ödemesi için siteyi `server.mjs` ile Node.js destekleyen bir serviste yayınlayın.
+Yayın için Fly.io hesabınızda oturum açmış `flyctl` gerekir:
+
+```bash
+flyctl apps create novra-eticaret-vaynex31
+flyctl deploy --remote-only
+```
+
+Fly.io, uygulamanın hazır olduğunu `/health` uç noktasından kontrol eder. Stripe gizli anahtarlarını Fly.io Dashboard’daki **Secrets** alanına ekleyin; anahtarları kodlara, PR açıklamalarına veya sohbet mesajlarına yazmayın. Stripe webhook adresi olarak `https://novra-eticaret-vaynex31.fly.dev/api/stripe-webhook` kullanın.
+
+GitHub Pages iş akışı repodan kaldırılmıştır. Ancak mevcut Pages sitesini devre dışı bırakmak, repo dosyasını silmekten ayrı bir GitHub Pages ayarıdır.
 
 ## Üretime geçmeden önce
 
