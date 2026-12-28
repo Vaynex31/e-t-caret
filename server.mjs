@@ -298,7 +298,9 @@ export function createAppServer() {
     setSecurityHeaders(res);
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
-      if (url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/health' && req.method === 'GET') {
+        sendJson(res, 200, { status: 'ok' });
+      } else if (url.pathname.startsWith('/api/')) {
         await handleApi(req, res, url);
       } else {
         await serveStatic(req, res, url);
