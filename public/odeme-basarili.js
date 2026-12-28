@@ -1,4 +1,4 @@
-import { formatPrice } from '/shared/commerce.mjs';
+import { formatPrice } from './shared/commerce.mjs';
 
 const byId = (id) => document.getElementById(id);
 
@@ -20,7 +20,7 @@ async function verifyOrder() {
   }
 
   try {
-    const response = await fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`);
+    const response = await fetch(`./api/checkout-session?session_id=${encodeURIComponent(sessionId)}`);
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || 'Sipariş bilgileri doğrulanamadı.');
 

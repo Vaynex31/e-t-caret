@@ -1,5 +1,5 @@
-import { PRODUCTS, CATEGORIES } from '/shared/products.mjs';
-import { calculateTotals, formatPrice, FREE_SHIPPING_THRESHOLD, MAX_QUANTITY } from '/shared/commerce.mjs';
+import { PRODUCTS, CATEGORIES } from './shared/products.mjs';
+import { calculateTotals, formatPrice, FREE_SHIPPING_THRESHOLD, MAX_QUANTITY } from './shared/commerce.mjs';
 
 const STORAGE_KEY = 'novra-cart-v1';
 const byId = (id) => document.getElementById(id);
@@ -276,7 +276,7 @@ async function startCheckout(event) {
   setPaymentLoading(true);
 
   try {
-    const response = await fetch('/api/checkout', {
+    const response = await fetch('./api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: cart, email: byId('checkout-email').value.trim() })
@@ -284,7 +284,7 @@ async function startCheckout(event) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error(data.message || 'Ödeme başlatılamadı. Lütfen tekrar deneyin.');
-      error.code = data.code;
+      error.code = data.code || (['404', '405'].includes(String(response.status)) ? 'STATIC_HOSTING' : '');
       throw error;
     }
     const paymentUrl = new URL(data.url);
@@ -295,7 +295,9 @@ async function startCheckout(event) {
   } catch (error) {
     errorBox.textContent = error.code === 'PAYMENTS_NOT_CONFIGURED'
       ? 'Demo modu: Gerçek ödemeler için Stripe anahtarları henüz eklenmedi. Site sahibi yapılandırmayı tamamladığında güvenli ödeme sayfası burada açılacak.'
-      : error.message || 'Bağlantı kurulamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
+      : error.code === 'STATIC_HOSTING'
+        ? 'Statik demo modu: GitHub Pages ödeme API’sini çalıştıramaz. Gerçek ödeme için sitenin Node.js backend ile yayınlanması gerekir.'
+        : error.message || 'Bağlantı kurulamadı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
     errorBox.hidden = false;
     setPaymentLoading(false);
   }
@@ -425,6 +427,10 @@ window.addEventListener('storage', (event) => {
     updateCartUI();
   }
 });
+
+if (window.location.hostname.endsWith('.github.io')) {
+  byId('announcement-message').textContent = 'GitHub Pages statik demo · Gerçek ödeme için Node.js backend gerekir';
+}
 
 byId('year').textContent = new Date().getFullYear();
 renderCategories();

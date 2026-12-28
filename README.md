@@ -57,6 +57,12 @@ Webhook için şu olayları dinleyin:
 
 Ödeme sayfası kart, fatura, telefon ve teslimat bilgilerini Stripe üzerinde toplar. Başarılı dönüşte tarayıcıdaki sepet temizlenir ve oturum Stripe üzerinden doğrulanır.
 
+## GitHub Pages demo yayını
+
+`main` dalına gönderilen değişiklikler `.github/workflows/pages.yml` ile statik bir artefakt oluşturur ve GitHub Pages’e yayınlar. Site, proje adresinin alt yolunda çalışacak şekilde göreli bağlantılar kullanır.
+
+GitHub Pages `server.mjs` dosyasını ve `/api` uç noktalarını çalıştıramaz. Bu adreste katalog, arama ve sepet kullanılabilir; ödeme adımı gerçek ödeme oluşturmadan statik demo uyarısı gösterir. Gerçek Stripe ödemesi için siteyi `server.mjs` ile Node.js destekleyen bir serviste yayınlayın.
+
 ## Üretime geçmeden önce
 
 Bu sürüm bir mağaza ve ödeme başlangıç noktasıdır. Örnek ürünler, fiyatlar, puanları ve yorum sayıları demo içeriğidir; yayınlamadan önce gerçek bilgilerle değiştirin.

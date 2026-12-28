@@ -42,9 +42,9 @@ test('client DOM references exist in their HTML pages', async () => {
 test('browser module imports resolve to project files', async () => {
   for (const file of ['public/app.js', 'public/odeme-basarili.js']) {
     const source = await readProjectFile(file);
-    for (const match of source.matchAll(/from '(\/[^']+)'/g)) {
+    for (const match of source.matchAll(/from '(\.\/[^']+)'/g)) {
       const importPath = match[1];
-      const relativePath = importPath.startsWith('/shared/') ? importPath.slice(1) : path.join('public', importPath);
+      const relativePath = importPath.startsWith('./shared/') ? importPath.slice(2) : path.join('public', importPath);
       const fileStat = await stat(path.join(ROOT_DIR, relativePath));
       assert.ok(fileStat.isFile(), `${file} imports missing ${importPath}`);
     }
